@@ -12,9 +12,9 @@ import { useState } from "react";
 const NODES = [
   { id: "core", label: "ZUBAIR", x: 300, y: 275, type: "core" },
 
-  { id: "ai", label: "AI / ML", x: 165, y: 160, type: "hub" },
-  { id: "sec", label: "SECURITY", x: 435, y: 160, type: "hub" },
-  { id: "net", label: "CLOUD & NET", x: 300, y: 425, type: "hub" },
+  { id: "ai", label: "AI / ML", x: 165, y: 160, type: "hub", focus: "AI / ML" },
+  { id: "sec", label: "SECURITY", x: 435, y: 160, type: "hub", focus: "Security" },
+  { id: "net", label: "CLOUD & NET", x: 300, y: 425, type: "hub", focus: "Cloud & Networking" },
 
   { id: "tme", label: "TME-Insight", x: 70, y: 75, type: "leaf", href: "#tme-insight" },
   { id: "rag", label: "RAG · ESG", x: 235, y: 55, type: "leaf", href: "#rag-esg-platform" },
@@ -48,7 +48,7 @@ const EDGES = [
 
 const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
 
-export default function NetworkMap() {
+export default function NetworkMap({ onSelectFocus }) {
   const [hovered, setHovered] = useState(null);
 
   const isLinked = (a, b) =>
@@ -200,8 +200,16 @@ export default function NetworkMap() {
               onMouseLeave={() => setHovered(null)}
               onFocus={() => setHovered(n.id)}
               onBlur={() => setHovered(null)}
+              onClick={
+                n.focus && onSelectFocus
+                  ? () => onSelectFocus(n.focus)
+                  : undefined
+              }
               opacity={active ? 1 : 0.3}
-              style={{ transition: "opacity 0.2s ease", cursor: n.href ? "pointer" : "default" }}
+              style={{
+                transition: "opacity 0.2s ease",
+                cursor: n.href || n.focus ? "pointer" : "default",
+              }}
             >
               {/* larger invisible hit area */}
               <circle cx={n.x} cy={n.y} r={n.type === "core" ? 40 : 22} fill="transparent" />
@@ -220,7 +228,7 @@ export default function NetworkMap() {
       </svg>
 
       <figcaption className="mt-2 text-center font-mono text-[11px] text-[var(--text-faint)]">
-        fig. 0 — my stack as a network · hover a node, click a project
+        fig. 0 — click a hub to filter projects, or click a node to jump
       </figcaption>
     </figure>
   );

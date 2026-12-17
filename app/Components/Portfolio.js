@@ -14,6 +14,9 @@ import {
   Moon,
   ImageIcon,
   ShieldCheck,
+  ScanEye,
+  Command,
+  Cpu,
 } from "lucide-react";
 import {
   PROFILE,
@@ -26,6 +29,8 @@ import {
 import ScrambleText from "./site/ScrambleText";
 import NetworkMap from "./site/NetworkMap";
 import TerminalInspector from "./site/TerminalInspector";
+import SystemDrawer, { SECURITY_CONTROLS } from "./site/SystemDrawer";
+import CommandPaletteModal from "./site/CommandPaletteModal";
 
 const FILTERS = ["All", "AI / ML", "Security", "Cloud & Networking"];
 
@@ -66,6 +71,10 @@ function ProjectThumb({ project }) {
 export default function Portfolio() {
   const [filter, setFilter] = useState("All");
   const [isLight, setIsLight] = useState(false);
+  const [xray, setXray] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [inspectedId, setInspectedId] = useState(null);
+  const [health, setHealth] = useState({});
   const [copied, setCopied] = useState(false);
   const [pktTime, setPktTime] = useState("");
 
@@ -92,10 +101,27 @@ export default function Portfolio() {
       document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
       document.documentElement.style.setProperty("--my", `${e.clientY}px`);
     };
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      }
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("keydown", onKey);
+
+    // Fetch live service pulse
+    fetch("/api/health")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.services) setHealth(data.services);
+      })
+      .catch(() => {});
+
     return () => {
       clearInterval(t);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("keydown", onKey);
     };
   }, []);
 
@@ -104,6 +130,12 @@ export default function Portfolio() {
     setIsLight(next);
     document.documentElement.classList.toggle("light", next);
     localStorage.setItem("zubair-theme", next ? "light" : "dark");
+  };
+
+  const handleSelectFocus = (nextFilter) => {
+    setFilter(nextFilter);
+    const el = document.getElementById("projects");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const copyEmail = () => {
@@ -117,6 +149,8 @@ export default function Portfolio() {
       ? PROJECTS
       : PROJECTS.filter((p) => p.focus.includes(filter));
 
+  const inspectedProject = PROJECTS.find((p) => p.id === inspectedId) || null;
+
   return (
     <div className="relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Atmospheric grid + cursor spotlight */}
@@ -126,7 +160,7 @@ export default function Portfolio() {
       {/* ================================================================
           STICKY MINIMAL TOP BAR
       ================================================================ */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
           <a
             href="#"
@@ -157,7 +191,32 @@ export default function Portfolio() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* CEH X-Ray Audit Mode Toggle */}
+            <button
+              onClick={() => setXray((v) => !v)}
+              aria-pressed={xray}
+              title="Toggle CEH Security Audit Overlay"
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
+                xray
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              }`}
+            >
+              <ScanEye className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">X-Ray</span>
+            </button>
+
+            {/* Cmd+K Palette Trigger */}
+            <button
+              onClick={() => setCmdOpen(true)}
+              aria-label="Open command palette"
+              className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+            >
+              <Command className="h-3 w-3" />
+              <span>K</span>
+            </button>
+
             <a
               href={PROFILE.links.resume}
               target="_blank"
@@ -165,8 +224,9 @@ export default function Portfolio() {
               className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <FileText className="h-3.5 w-3.5" />
-              Résumé
+              <span className="hidden sm:inline">Résumé</span>
             </a>
+
             <button
               onClick={toggleTheme}
               aria-label="Toggle light or dark mode"
@@ -176,6 +236,21 @@ export default function Portfolio() {
             </button>
           </div>
         </div>
+
+        {/* X-Ray Security Posture Strip */}
+        {xray && (
+          <div className="border-t border-[var(--accent)]/30 bg-[var(--accent-soft)] px-5 py-2 font-mono text-[11px] text-[var(--accent)]">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 sm:px-3">
+              <span className="flex items-center gap-2 font-semibold">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                CEH X-RAY AUDIT MODE ACTIVE
+              </span>
+              <span className="text-[10px] opacity-90">
+                POSTURE: Static Edge Prerender · Zero Trackers · Zero Third-Party Cookies · HTTPS/HSTS Ready
+              </span>
+            </div>
+          </div>
+        )}
       </header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
@@ -272,7 +347,7 @@ export default function Portfolio() {
           {/* Interactive Network Topology Map */}
           <div className="lg:col-span-6">
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/80 p-3 sm:p-4">
-              <NetworkMap />
+              <NetworkMap onSelectFocus={handleSelectFocus} />
             </div>
           </div>
         </section>
@@ -315,13 +390,18 @@ export default function Portfolio() {
             {visibleProjects.map((p, idx) => {
               const hasSource = p.links.github && p.links.github !== PROFILE.links.github;
               const isFeatured = idx < 2 && filter === "All";
+              const pulse = health[p.id];
+              const secControls = SECURITY_CONTROLS[p.id] || [];
+
               return (
                 <article
                   key={p.id}
                   id={p.id}
-                  className={`case-card relative flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)] sm:p-6 ${
-                    isFeatured ? "md:col-span-2 md:grid md:grid-cols-12 md:gap-7" : ""
-                  }`}
+                  className={`case-card relative flex flex-col justify-between overflow-hidden rounded-xl border bg-[var(--surface)] p-5 transition-colors sm:p-6 ${
+                    xray
+                      ? "border-[var(--accent)]/40"
+                      : "border-[var(--border)] hover:border-[var(--border-strong)]"
+                  } ${isFeatured ? "md:col-span-2 md:grid md:grid-cols-12 md:gap-7" : ""}`}
                 >
                   {/* Media slot */}
                   <div className={isFeatured ? "md:col-span-5" : "mb-5"}>
@@ -335,9 +415,17 @@ export default function Portfolio() {
                         <span className="uppercase tracking-wider text-[var(--accent)]">
                           {p.focus.join(" · ")}
                         </span>
-                        <span className="text-[var(--text-faint)]">
-                          {p.status} · {p.year}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          {pulse?.ok && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] text-[var(--accent)]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                              {pulse.status} OK · {pulse.ms}ms
+                            </span>
+                          )}
+                          <span className="text-[var(--text-faint)]">
+                            {p.status} · {p.year}
+                          </span>
+                        </div>
                       </div>
 
                       <h3 className="mt-2 text-xl font-bold tracking-tight text-[var(--text)]">
@@ -350,6 +438,21 @@ export default function Portfolio() {
                       <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
                         {p.summary}
                       </p>
+
+                      {/* X-Ray Security Controls Overlay */}
+                      {xray && secControls.length > 0 && (
+                        <div className="mt-3 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3 font-mono text-[11px] text-[var(--accent)]">
+                          <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest">
+                            <ShieldCheck className="h-3 w-3" />
+                            Security &amp; Reliability Controls
+                          </div>
+                          <ul className="space-y-1 text-[var(--text)]">
+                            {secControls.slice(0, 2).map((c) => (
+                              <li key={c}>• {c}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
 
                       <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
                         {p.highlights.slice(0, isFeatured ? 3 : 2).map((h) => (
@@ -373,7 +476,15 @@ export default function Portfolio() {
                         ))}
                       </div>
 
-                      <div className="flex items-center gap-4 font-mono text-xs">
+                      <div className="flex items-center gap-3.5 font-mono text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setInspectedId(p.id)}
+                          className="inline-flex items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+                        >
+                          <Cpu className="h-3 w-3" />
+                          Inspect System ↗
+                        </button>
                         {p.links.live && (
                           <a
                             href={p.links.live}
@@ -566,7 +677,11 @@ export default function Portfolio() {
                 Inspect Profile via CLI
               </h2>
               <div className="mt-6">
-                <TerminalInspector />
+                <TerminalInspector
+                  onInspectProject={(id) => setInspectedId(id)}
+                  onSelectFilter={handleSelectFocus}
+                  onToggleXray={() => setXray((v) => !v)}
+                />
               </div>
             </div>
           </div>
@@ -632,6 +747,24 @@ export default function Portfolio() {
           </p>
         </footer>
       </main>
+
+      {/* Slide-Over System Inspector Drawer */}
+      <SystemDrawer
+        project={inspectedProject}
+        onClose={() => setInspectedId(null)}
+      />
+
+      {/* Global Cmd+K Command Palette & Grounded Case-File Q&A */}
+      <CommandPaletteModal
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        onInspectProject={(id) => setInspectedId(id)}
+        onSelectFilter={handleSelectFocus}
+        onToggleXray={() => setXray((v) => !v)}
+        xray={xray}
+        onToggleTheme={toggleTheme}
+        isLight={isLight}
+      />
     </div>
   );
 }

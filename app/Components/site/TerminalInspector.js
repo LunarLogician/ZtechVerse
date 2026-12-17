@@ -4,15 +4,18 @@ import React, { useState, useRef, useEffect } from "react";
 import { Terminal } from "lucide-react";
 import { PROFILE, PROJECTS, EXPERIENCE, ACHIEVEMENTS } from "../../data/resume";
 
-const COMMANDS = {
+const STATIC_COMMANDS = {
   help: () => [
     "Available commands:",
-    "  whoami        — brief profile & focus areas",
-    "  ls projects   — list shipped projects",
-    "  experience    — work history summary",
-    "  certs         — security credentials & reach",
-    "  contact       — email, GitHub & LinkedIn",
-    "  clear         — clear terminal output",
+    "  whoami                — brief profile & focus areas",
+    "  ls projects           — list shipped projects",
+    "  inspect <project>     — open system inspector (e.g. inspect strata)",
+    "  lens <ai|security|cloud|all> — filter projects by domain",
+    "  xray                  — toggle CEH security audit overlay",
+    "  experience            — work history summary",
+    "  certs                 — security credentials & reach",
+    "  contact               — email, GitHub & LinkedIn",
+    "  clear                 — clear terminal output",
   ],
   whoami: () => [
     `${PROFILE.name} (${PROFILE.handle}) — ${PROFILE.role}`,
@@ -23,11 +26,12 @@ const COMMANDS = {
   "ls projects": () =>
     PROJECTS.map(
       (p, i) =>
-        `  0${i + 1}  ${p.title.padEnd(28, " ")} [${p.focus.join(", ")}]  (${p.year})`
+        `  0${i + 1}  ${p.id.padEnd(20, " ")} [${p.focus.join(", ")}]  (${p.year})`
     ),
   experience: () =>
     EXPERIENCE.map(
-      (e) => `  ${e.period.padEnd(16, " ")} ${e.role} @ ${e.company} (${e.location})`
+      (e) =>
+        `  ${e.period.padEnd(16, " ")} ${e.role} @ ${e.company} (${e.location})`
     ),
   certs: () =>
     ACHIEVEMENTS.map((a) => `  • ${a.title} — ${a.metric} (${a.issuer})`),
@@ -39,13 +43,23 @@ const COMMANDS = {
   ],
 };
 
-const QUICK_CMDS = ["whoami", "ls projects", "experience", "certs", "contact"];
+const QUICK_CMDS = [
+  "whoami",
+  "inspect tme-insight",
+  "inspect strata",
+  "lens security",
+  "xray",
+];
 
-export default function TerminalInspector() {
+export default function TerminalInspector({
+  onInspectProject,
+  onSelectFilter,
+  onToggleXray,
+}) {
   const [history, setHistory] = useState([
     {
       cmd: "whoami",
-      out: COMMANDS.whoami(),
+      out: STATIC_COMMANDS.whoami(),
     },
   ]);
   const [input, setInput] = useState("");
@@ -64,7 +78,77 @@ export default function TerminalInspector() {
       setHistory([]);
       return;
     }
-    const handler = COMMANDS[cmd];
+
+    if (cmd === "xray") {
+      onToggleXray?.();
+      setHistory((prev) => [
+        ...prev,
+        { cmd, out: ["Toggled CEH X-Ray security audit overlay."] },
+      ]);
+      return;
+    }
+
+    if (cmd.startsWith("inspect ")) {
+      const target = cmd.replace("inspect ", "").trim();
+      const match = PROJECTS.find(
+        (p) =>
+          p.id.toLowerCase().includes(target) ||
+          p.title.toLowerCase().includes(target)
+      );
+      if (match) {
+        onInspectProject?.(match.id);
+        setHistory((prev) => [
+          ...prev,
+          {
+            cmd,
+            out: [
+              `Opening System Inspector for ${match.title} (${match.status})...`,
+              `Stack: ${match.tech.join(", ")}`,
+            ],
+          },
+        ]);
+      } else {
+        setHistory((prev) => [
+          ...prev,
+          {
+            cmd,
+            out: [
+              `Project not found: "${target}". Try: inspect tme-insight, inspect strata, inspect rag`,
+            ],
+          },
+        ]);
+      }
+      return;
+    }
+
+    if (cmd.startsWith("lens ")) {
+      const arg = cmd.replace("lens ", "").trim();
+      const map = {
+        all: "All",
+        ai: "AI / ML",
+        ml: "AI / ML",
+        security: "Security",
+        sec: "Security",
+        cloud: "Cloud & Networking",
+        net: "Cloud & Networking",
+      };
+      const resolved = map[arg];
+      if (resolved) {
+        onSelectFilter?.(resolved);
+        setHistory((prev) => [
+          ...prev,
+          { cmd, out: [`Project filter set to [${resolved}]. Scrolled to #projects.`] },
+        ]);
+      } else {
+        setHistory((prev) => [
+          ...prev,
+          { cmd, out: [`Unknown lens "${arg}". Use: all, ai, security, cloud.`] },
+        ]);
+      }
+      return;
+    }
+
+    const handler = STATIC_COMMANDS[cmd];
     const out = handler
       ? handler()
       : [`zsh: command not found: ${cmd}. Type "help" for available commands.`];
@@ -129,7 +213,7 @@ export default function TerminalInspector() {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder='Type "help", "ls projects", "certs"...'
+          placeholder='Try "inspect strata", "lens security", "xray", or "help"...'
           aria-label="Interactive portfolio terminal input"
           className="w-full bg-transparent text-[var(--text)] placeholder-[var(--text-faint)] outline-none"
         />
@@ -138,4 +222,3 @@ export default function TerminalInspector() {
     </div>
   );
 }
-
