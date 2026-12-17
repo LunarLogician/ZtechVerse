@@ -1,0 +1,691 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050609" />
+  <title>ZUBIFIED — Digital Universe</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #050609;
+      --white: #f3f4f1;
+      --muted: #858995;
+      --green: #9cffb5;
+      --border: rgba(255,255,255,.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow: hidden;
+    }
+
+    #space {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    canvas { display: block; }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .07;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    }
+
+    .interface {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      pointer-events: none;
+    }
+
+    button, a, .project-panel { pointer-events: auto; }
+
+    header {
+      height: 86px;
+      padding: 0 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .logo span { color: var(--green); }
+
+    .nav {
+      display: flex;
+      gap: 32px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: #a5a7af;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      transition: .25s;
+    }
+
+    .nav a:hover { color: var(--green); }
+
+    .availability {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .availability i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+    }
+
+    .hero {
+      position: absolute;
+      top: 24%;
+      left: 8%;
+      max-width: 510px;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(58px, 8vw, 112px);
+      line-height: .88;
+      letter-spacing: -8px;
+      font-weight: 600;
+    }
+
+    h1 span {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,.65);
+    }
+
+    .hero p {
+      margin-top: 30px;
+      color: #a4a7b0;
+      font-size: 15px;
+      line-height: 1.8;
+      max-width: 380px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      padding: 13px 20px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: white;
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: 1px;
+      font-family: 'DM Mono', monospace;
+      transition: .25s;
+    }
+
+    .btn.primary {
+      background: var(--green);
+      color: #07100a;
+      border-color: var(--green);
+    }
+
+    .btn:hover { transform: translateY(-3px); }
+
+    .instruction {
+      position: absolute;
+      bottom: 38px;
+      left: 6%;
+      color: #777b86;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .instruction span { color: var(--green); }
+
+    .coordinates {
+      position: absolute;
+      bottom: 38px;
+      right: 6%;
+      color: #777b86;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      text-align: right;
+      line-height: 2;
+    }
+
+    .project-panel {
+      position: absolute;
+      top: 50%;
+      right: 6%;
+      transform: translateY(-50%) translateX(25px);
+      width: min(350px, 88vw);
+      padding: 26px;
+      background: rgba(9,12,16,.88);
+      border: 1px solid rgba(156,255,181,.24);
+      backdrop-filter: blur(20px);
+      opacity: 0;
+      visibility: hidden;
+      transition: .4s ease;
+    }
+
+    .project-panel.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .panel-label {
+      color: var(--green);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .close {
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    .project-panel h2 {
+      font-size: 29px;
+      letter-spacing: -1px;
+      margin-bottom: 13px;
+    }
+
+    .project-panel p {
+      color: #a5a8b0;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 22px 0;
+    }
+
+    .tag {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      color: #bfc2ca;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+    }
+
+    .panel-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--green);
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .bottom-label {
+      position: absolute;
+      bottom: 85px;
+      right: 6%;
+      color: rgba(255,255,255,.3);
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+
+    @media(max-width: 700px) {
+      header { height: 70px; padding: 0 5%; }
+      .nav { display: none; }
+      .hero { top: 19%; left: 7%; max-width: 85%; }
+      h1 { font-size: 68px; letter-spacing: -5px; }
+      .hero p { font-size: 13px; max-width: 300px; }
+      .project-panel {
+        top: auto;
+        bottom: 75px;
+        right: 5%;
+        left: 5%;
+        width: 90%;
+        transform: translateY(20px);
+      }
+      .project-panel.active { transform: translateY(0); }
+      .instruction { bottom: 25px; left: 5%; font-size: 9px; }
+      .coordinates, .bottom-label { display: none; }
+      .availability { font-size: 9px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="space"></div>
+  <div class="noise"></div>
+
+  <main class="interface">
+    <header>
+      <div class="logo">ZU<span>B</span>IFIED.</div>
+
+      <nav class="nav">
+        <a href="#home">HOME</a>
+        <a href="#projects" id="projectsNav">PROJECTS</a>
+        <a href="https://github.com/LunarLogician" target="_blank">GITHUB</a>
+        <a href="mailto:hello@zubified.com">CONTACT</a>
+      </nav>
+
+      <div class="availability"><i></i> AVAILABLE FOR OPPORTUNITIES</div>
+    </header>
+
+    <section class="hero" id="home">
+      <div class="eyebrow">INDEPENDENT DEVELOPER · ISLAMABAD</div>
+      <h1>BUILDING<br><span>BEYOND</span><br>LIMITS.</h1>
+      <p>
+        Applied AI & Full-Stack Engineer exploring the intersection
+        of intelligent systems, engineering, and digital experiences.
+      </p>
+
+      <div class="hero-actions">
+        <a href="mailto:hello@zubified.com" class="btn primary">LET'S CONNECT ↗</a>
+        <a href="https://github.com/LunarLogician" target="_blank" class="btn">GITHUB ↗</a>
+      </div>
+    </section>
+
+    <div class="instruction">
+      <span>↗</span> CLICK ON A PLANET TO EXPLORE
+    </div>
+
+    <div class="coordinates">
+      DIGITAL UNIVERSE<br>
+      <span style="color:#9cffb5">SECTOR 001 / ZUBIFIED</span>
+    </div>
+
+    <div class="bottom-label">DESIGNED TO EXPLORE THE UNKNOWN</div>
+
+    <aside class="project-panel" id="projectPanel">
+      <div class="panel-top">
+        <div class="panel-label">SELECTED DESTINATION</div>
+        <button class="close" id="closePanel">×</button>
+      </div>
+      <div class="panel-label" id="projectNumber">01 / PROJECT</div>
+      <h2 id="projectTitle">EverlearnAI</h2>
+      <p id="projectDescription"></p>
+      <div class="tags" id="projectTags"></div>
+      <a href="#" target="_blank" class="panel-link" id="projectLink">EXPLORE PROJECT ↗</a>
+    </aside>
+  </main>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // PROJECT DATA
+    const projects = [
+      {
+        name: "EverlearnAI",
+        description: "An AI-powered learning platform combining intelligent learning experiences, multi-tenant architecture, and integrated payments.",
+        tags: ["Next.js", "Flutter", "Supabase", "Claude API"],
+        link: "https://everlearnai.live",
+        color: 0x9cffb5,
+        size: 1.0,
+        distance: 5.3,
+        speed: 0.12
+      },
+      {
+        name: "TME-Insight",
+        description: "A pathologist-assisted system for H&E biopsy analysis, nuclei classification, and tumor microenvironment assessment.",
+        tags: ["Python", "PyTorch", "FastAPI", "PostgreSQL"],
+        link: "https://github.com/LunarLogician",
+        color: 0x8c9dff,
+        size: 0.85,
+        distance: 7.4,
+        speed: 0.085
+      },
+      {
+        name: "AI Proposal Maker",
+        description: "An AI-powered proposal generation experience designed to help create structured project proposals.",
+        tags: ["AI", "React", "Web Development"],
+        link: "https://aiproposalmaker.vercel.app/",
+        color: 0xffa66d,
+        size: 0.72,
+        distance: 9.3,
+        speed: 0.065
+      },
+      {
+        name: "Law Firm Website",
+        description: "A professional web experience built for a legal services business.",
+        tags: ["React", "Frontend", "Web Design"],
+        link: "https://lawfirm-virid.vercel.app/",
+        color: 0xd9a4ff,
+        size: 0.65,
+        distance: 11,
+        speed: 0.05
+      },
+      {
+        name: "DevPost AI",
+        description: "An AI-based LinkedIn content generation project.",
+        tags: ["AI", "JavaScript", "Web Development"],
+        link: "https://devpostfe.vercel.app/",
+        color: 0xffdf8a,
+        size: 0.58,
+        distance: 12.7,
+        speed: 0.04
+      }
+    ];
+
+    const container = document.getElementById("space");
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050609);
+    scene.fog = new THREE.FogExp2(0x050609, 0.009);
+
+    const camera = new THREE.PerspectiveCamera(
+      55,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      150
+    );
+    camera.position.set(0, 7, 20);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    // LIGHTING
+    scene.add(new THREE.AmbientLight(0x667799, 0.7));
+
+    const sunLight = new THREE.PointLight(0xffffff, 160, 60);
+    sunLight.position.set(0, 0, 0);
+    scene.add(sunLight);
+
+    // SUN
+    const sunGeometry = new THREE.SphereGeometry(1.65, 64, 64);
+    const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xc9ffd5 });
+    const sun = new THREE.Mesh(sunGeometry, sunMaterial);
+    scene.add(sun);
+
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(2.05, 48, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x70ff9e,
+        transparent: true,
+        opacity: 0.09,
+        side: THREE.BackSide
+      })
+    );
+    scene.add(glow);
+
+    // STARS
+    const starGeometry = new THREE.BufferGeometry();
+    const starCount = 4500;
+    const starPositions = new Float32Array(starCount * 3);
+
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 100;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 65;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 100;
+    }
+
+    starGeometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(starPositions, 3)
+    );
+
+    const stars = new THREE.Points(
+      starGeometry,
+      new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.055,
+        transparent: true,
+        opacity: 0.8
+      })
+    );
+    scene.add(stars);
+
+    // PLANETS
+    const planets = [];
+    const orbitGroup = new THREE.Group();
+    scene.add(orbitGroup);
+
+    projects.forEach((project, index) => {
+      const orbit = new THREE.Mesh(
+        new THREE.RingGeometry(
+          project.distance - 0.008,
+          project.distance + 0.008,
+          160
+        ),
+        new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          opacity: 0.13,
+          transparent: true,
+          side: THREE.DoubleSide
+        })
+      );
+
+      orbit.rotation.x = -Math.PI / 2;
+      orbitGroup.add(orbit);
+
+      const planet = new THREE.Mesh(
+        new THREE.SphereGeometry(project.size, 48, 48),
+        new THREE.MeshStandardMaterial({
+          color: project.color,
+          roughness: 0.65,
+          metalness: 0.15,
+          emissive: project.color,
+          emissiveIntensity: 0.12
+        })
+      );
+
+      planet.userData = { project, index };
+      orbitGroup.add(planet);
+
+      // Planet atmosphere
+      const atmosphere = new THREE.Mesh(
+        new THREE.SphereGeometry(project.size * 1.15, 32, 32),
+        new THREE.MeshBasicMaterial({
+          color: project.color,
+          transparent: true,
+          opacity: 0.08,
+          side: THREE.BackSide
+        })
+      );
+
+      planet.add(atmosphere);
+
+      // Saturn-style ring for selected planet
+      if (index === 1) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(1.2, 1.8, 64),
+          new THREE.MeshBasicMaterial({
+            color: 0xa7b5ff,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.6
+          })
+        );
+        ring.rotation.x = Math.PI / 2.5;
+        planet.add(ring);
+      }
+
+      planets.push({
+        mesh: planet,
+        distance: project.distance,
+        speed: project.speed,
+        angle: Math.random() * Math.PI * 2
+      });
+    });
+
+    // INTERACTION
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    const panel = document.getElementById("projectPanel");
+
+    function showProject(project, index) {
+      document.getElementById("projectNumber").textContent =
+        `0${index + 1} / PROJECT`;
+
+      document.getElementById("projectTitle").textContent = project.name;
+      document.getElementById("projectDescription").textContent =
+        project.description;
+
+      document.getElementById("projectTags").innerHTML =
+        project.tags.map(tag => `<span class="tag">${tag}</span>`).join("");
+
+      document.getElementById("projectLink").href = project.link;
+
+      panel.classList.add("active");
+    }
+
+    function closeProject() {
+      panel.classList.remove("active");
+    }
+
+    document.getElementById("closePanel").addEventListener("click", closeProject);
+
+    document.getElementById("projectsNav").addEventListener("click", (event) => {
+      event.preventDefault();
+      showProject(projects[0], 0);
+    });
+
+    function onPointerMove(event) {
+      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    }
+
+    function onClick() {
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(planets.map(p => p.mesh));
+
+      if (hits.length) {
+        const selected = hits[0].object.userData;
+        showProject(selected.project, selected.index);
+      }
+    }
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("click", onClick);
+
+    // DRAG TO ROTATE
+    let dragging = false;
+    let previousX = 0;
+    let previousY = 0;
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      previousX = e.clientX;
+      previousY = e.clientY;
+    });
+
+    window.addEventListener("pointerup", () => dragging = false);
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+
+      const dx = e.clientX - previousX;
+      const dy = e.clientY - previousY;
+
+      orbitGroup.rotation.y += dx * 0.003;
+      orbitGroup.rotation.x += dy * 0.0015;
+
+      previousX = e.clientX;
+      previousY = e.clientY;
+    });
+
+    // ANIMATION
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const time = clock.getElapsedTime();
+
+      sun.rotation.y += 0.002;
+      glow.rotation.y -= 0.001;
+      stars.rotation.y += 0.00008;
+
+      planets.forEach((planet, index) => {
+        planet.angle += planet.speed * 0.005;
+
+        planet.mesh.position.set(
+          Math.cos(planet.angle) * planet.distance,
+          Math.sin(time * 0.35 + index) * 0.12,
+          Math.sin(planet.angle) * planet.distance
+        );
+
+        planet.mesh.rotation.y += 0.006;
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // RESPONSIVE
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.position.z = window.innerWidth < 700 ? 25 : 20;
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+  </script>
+</body>
+</html>

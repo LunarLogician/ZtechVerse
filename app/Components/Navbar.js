@@ -1,87 +1,156 @@
-"use client"
+"use client";
 
-
-import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { Menu, X, Sun, Moon, Command } from "lucide-react";
+import CommandPalette from "./CommandPalette";
 
 const NAV_LINKS = [
-  { label: 'Home', id: 'home', type: 'scroll' },
-  { label: 'Book Consultation', id: 'freelance', type: 'page' },
-  { label: 'About', id: 'about', type: 'scroll' },
-  { label: 'Experience', id: 'experience', type: 'scroll' },
-  { label: 'Projects', id: 'projects', type: 'scroll' },
-  { label: 'Certifications', id: 'certifications', type: 'scroll' },
-  { label: 'Skills', id: 'skills', type: 'scroll' },
-  { label: 'FAQ', id: 'faq', type: 'scroll' },
+  { label: "About", href: "/#about" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Stack", href: "/#stack" },
 ];
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [isLight, setIsLight] = useState(false);
 
-  const handleNavClick = (link) => {
-    setMenuOpen(false);
-    
-    if (link.type === 'page') {
-      // Navigate to a different page
-      if (link.id === 'freelance') {
-        window.location.href = '/freelance';
+  useEffect(() => {
+    const saved = localStorage.getItem("zubair-theme");
+    if (saved === "light") {
+      document.documentElement.classList.add("light");
+      setIsLight(true);
+    }
+
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
       }
-    } else if (link.type === 'scroll') {
-      // Scroll to section on current page
-      if (link.id === 'home') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        const el = document.getElementById(link.id);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !isLight;
+    setIsLight(next);
+    if (next) {
+      document.documentElement.classList.add("light");
+      localStorage.setItem("zubair-theme", "light");
+    } else {
+      document.documentElement.classList.remove("light");
+      localStorage.setItem("zubair-theme", "dark");
     }
   };
 
   return (
-    <nav className="fixed top-0 left-0 w-full z-50 bg-[var(--bg)]/80 backdrop-blur-md border-b border-[var(--primary)]/10 shadow-sm">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-3 md:py-4">
-        <div className="font-bold text-primary text-xl tracking-wide">ZV</div>
-        {/* Desktop Nav */}
-        <div className="hidden md:flex gap-4 lg:gap-6">
-          {NAV_LINKS.map((link) => (
-            <button
-              key={link.id}
-              className="text-primary hover:text-primary/80 text-sm px-2 py-1 hover:scale-105 transition-all duration-200 bg-transparent border-none outline-none"
-              onClick={() => handleNavClick(link)}
-            >
-              {link.label}
-            </button>
-          ))}
-        </div>
-        {/* Mobile Hamburger */}
-        <div className="md:hidden">
-          <button
-            className="btn-glass p-2 flex items-center justify-center"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+    <>
+      <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3.5">
+          {/* Personal Brand */}
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--text)]"
           >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </div>
-      {/* Mobile Menu */}
-      {menuOpen && (
-        <div className="md:hidden bg-[var(--bg)]/95 backdrop-blur-md border-t border-[var(--primary)]/10 shadow-lg animate-fade-in-up">
-          <div className="flex flex-col gap-2 px-4 py-4">
+            <span>zubair</span>
+            <span className="font-mono text-xs font-normal text-[var(--text-faint)]">
+              / zubified
+            </span>
+          </Link>
+
+          {/* Desktop Nav */}
+          <nav
+            className="hidden items-center gap-5 sm:flex"
+            aria-label="Primary navigation"
+          >
             {NAV_LINKS.map((link) => (
-              <button
-                key={link.id}
-                className="text-primary hover:text-primary/80 text-base py-3 px-4 w-full text-left mb-1 bg-transparent border-none outline-none transition-all duration-200"
-                onClick={() => handleNavClick(link)}
+              <a
+                key={link.href}
+                href={link.href}
+                className="text-[13px] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
               >
                 {link.label}
-              </button>
+              </a>
             ))}
+
+            <div className="flex items-center gap-1.5 border-l border-[var(--border)] pl-3">
+              <button
+                onClick={() => setCmdOpen(true)}
+                aria-label="Open command palette"
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 font-mono text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              >
+                <Command className="h-3 w-3" />
+                <span>K</span>
+              </button>
+              <button
+                onClick={toggleTheme}
+                aria-label="Toggle color theme"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              >
+                {isLight ? (
+                  <Moon className="h-3.5 w-3.5" />
+                ) : (
+                  <Sun className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
+          </nav>
+
+          {/* Mobile Controls */}
+          <div className="flex items-center gap-2 sm:hidden">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]"
+            >
+              {isLight ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Sun className="h-4 w-4" />
+              )}
+            </button>
+            <button
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+            >
+              {menuOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
+            </button>
           </div>
         </div>
-      )}
-    </nav>
+
+        {/* Mobile Drawer */}
+        {menuOpen && (
+          <div className="border-t border-[var(--border)] bg-[var(--bg)] px-5 py-3 sm:hidden">
+            <div className="flex flex-col gap-1">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-md px-2 py-2 text-sm text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </header>
+
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        onToggleTheme={toggleTheme}
+        isLight={isLight}
+      />
+    </>
   );
-} 
+}
