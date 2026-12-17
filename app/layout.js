@@ -21,50 +21,74 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL = "https://zverse.vercel.app";
+
 export const metadata = {
-  title: "Muhammad Zubair — AI, Security & Backend Engineer",
+  title: {
+    default: "Muhammad Zubair — AI, Security & Backend Engineer",
+    template: "%s | Muhammad Zubair",
+  },
   description:
-    "Software engineer working across AI, security and backend systems. Certified Ethical Hacker. Built TME-Insight (clinical AI, 90.9% F1) and Strata (self-hosted PaaS on AWS EC2). Experience with FastAPI, Node.js, Spring Boot, Kafka, Docker and AWS.",
+    "Software engineer working across AI, security, and cloud/backend systems. Certified Ethical Hacker (CEH). Built TME-Insight (clinical AI, 90.9% F1) and Strata (self-hosted PaaS on AWS EC2). Experience with FastAPI, Node.js, Spring Boot, Kafka, Docker, and AWS.",
   keywords: [
     "Muhammad Zubair",
     "ZUBIFIED",
-    "ZLab Services",
+    "AI Engineer",
+    "Security Engineer",
     "Backend Engineer",
-    "Full Stack Developer",
-    "Applied AI Engineer",
-    "Node.js",
+    "Full Stack Engineer",
+    "Certified Ethical Hacker",
+    "CEH",
+    "TME-Insight",
+    "Strata PaaS",
+    "EverlearnAI",
+    "DevPost AI",
+    "BU Buddy",
+    "ZLab Services",
     "FastAPI",
+    "PyTorch",
+    "RAG",
     "Spring Boot",
     "Kafka",
+    "Node.js",
     "PostgreSQL Row-Level Security",
-    "RAG",
-    "PyTorch",
-    "Next.js",
-    "CEH",
+    "Docker",
+    "AWS EC2",
+    "Nginx",
     "Bahria University Islamabad",
-  ].join(", "),
-  authors: [{ name: "Muhammad Zubair", url: "https://zverse.vercel.app" }],
+  ],
+  authors: [{ name: "Muhammad Zubair", url: SITE_URL }],
   creator: "Muhammad Zubair",
   publisher: "Muhammad Zubair",
-  metadataBase: new URL("https://zverse.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   alternates: {
-    canonical: "https://zverse.vercel.app",
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://zverse.vercel.app",
+    url: SITE_URL,
     siteName: "Muhammad Zubair — Portfolio",
-    title: "Muhammad Zubair (ZUBIFIED) — Backend & Applied AI Engineer",
+    title: "Muhammad Zubair — AI, Security & Backend Engineer",
     description:
-      "Production SaaS, fintech APIs (Spring Boot, Kafka), and applied AI systems (FastAPI, RAG, PyTorch). Founder of ZLab Services.",
+      "AI systems, security, and cloud-native backends. Certified Ethical Hacker (CEH). Creator of TME-Insight, Strata, EverlearnAI, and DevPost AI.",
     images: [
       {
-        url: "/8.png",
+        url: "/media/tme-insight.png",
         width: 1200,
-        height: 630,
-        alt: "Muhammad Zubair — Backend & Applied AI Engineer",
-        type: "image/png",
+        height: 750,
+        alt: "Muhammad Zubair — AI, Security & Backend Engineer Portfolio",
       },
     ],
   },
@@ -72,15 +96,80 @@ export const metadata = {
     card: "summary_large_image",
     site: "@thisiszubi",
     creator: "@thisiszubi",
-    title: "Muhammad Zubair (ZUBIFIED) — Backend & Applied AI Engineer",
+    title: "Muhammad Zubair — AI, Security & Backend Engineer",
     description:
-      "Production SaaS, fintech APIs, and applied AI systems. Founder of ZLab Services.",
-    images: ["/8.png"],
+      "AI systems, security, and cloud-native backends. CEH certified. Creator of TME-Insight, Strata, EverlearnAI, and DevPost AI.",
+    images: ["/media/tme-insight.png"],
   },
   verification: {
     google: "2609c734c8ad85dd",
   },
   category: "Technology",
+};
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: "Muhammad Zubair",
+      alternateName: "ZUBIFIED",
+      jobTitle: "AI, Security & Backend Engineer",
+      url: SITE_URL,
+      image: `${SITE_URL}/8.jpeg`,
+      email: "mailto:zzubairahmed402@gmail.com",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Islamabad",
+        addressCountry: "Pakistan",
+      },
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Bahria University Islamabad",
+      },
+      hasCredential: {
+        "@type": "EducationalOccupationalCredential",
+        name: "Certified Ethical Hacker (CEH)",
+        credentialCategory: "certification",
+        recognizedBy: {
+          "@type": "Organization",
+          name: "EC-Council",
+        },
+      },
+      knowsAbout: [
+        "Artificial Intelligence",
+        "Machine Learning",
+        "PyTorch",
+        "Retrieval-Augmented Generation (RAG)",
+        "Cybersecurity",
+        "Ethical Hacking",
+        "PostgreSQL Row-Level Security",
+        "Cloud Infrastructure",
+        "AWS EC2",
+        "Docker",
+        "Nginx",
+        "FastAPI",
+        "Node.js",
+        "Spring Boot",
+        "Apache Kafka",
+      ],
+      sameAs: [
+        "https://github.com/LunarLogician",
+        "https://www.linkedin.com/in/muhammad-zubair-2130b2244/",
+        "https://zlabservices.site",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Muhammad Zubair — Portfolio",
+      description:
+        "Engineering portfolio of Muhammad Zubair covering AI/ML, Security, and Cloud & Backend Systems.",
+      author: { "@id": `${SITE_URL}/#person` },
+    },
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -93,31 +182,7 @@ export default function RootLayout({ children }) {
         <meta name="format-detection" content="telephone=no" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              name: "Muhammad Zubair",
-              alternateName: "ZUBIFIED",
-              jobTitle: "Backend-Focused Full Stack & Applied AI Engineer",
-              url: "https://zverse.vercel.app",
-              email: "mailto:zzubairahmed402@gmail.com",
-              address: {
-                "@type": "PostalAddress",
-                addressLocality: "Islamabad",
-                addressCountry: "Pakistan",
-              },
-              alumniOf: {
-                "@type": "CollegeOrUniversity",
-                name: "Bahria University Islamabad",
-              },
-              sameAs: [
-                "https://github.com/LunarLogician",
-                "https://www.linkedin.com/in/muhammad-zubair-2130b2244/",
-                "https://zlabservices.site",
-              ],
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
         />
       </head>
       <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
