@@ -8,7 +8,12 @@ import {
   Mail,
   FileText,
   MapPin,
+  Copy,
+  Check,
+  Sun,
+  Moon,
   ImageIcon,
+  ShieldCheck,
 } from "lucide-react";
 import {
   PROFILE,
@@ -16,46 +21,13 @@ import {
   EXPERIENCE,
   EDUCATION,
   SKILLS,
+  ACHIEVEMENTS,
 } from "../data/resume";
+import ScrambleText from "./site/ScrambleText";
+import NetworkMap from "./site/NetworkMap";
+import TerminalInspector from "./site/TerminalInspector";
 
-const SECTIONS = [
-  { id: "about", label: "About" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "skills", label: "Skills" },
-  { id: "education", label: "Education" },
-];
-
-/* ------------------------------------------------------------------ */
-/* Small building blocks                                               */
-/* ------------------------------------------------------------------ */
-
-function SectionHeading({ children }) {
-  // Sticky label on mobile (so you always know where you are), hidden on desktop
-  // because the left-column nav already shows the active section.
-  return (
-    <div className="sticky top-0 z-20 -mx-6 mb-6 bg-[var(--bg)]/90 px-6 py-4 backdrop-blur lg:sr-only">
-      <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--text)]">
-        {children}
-      </h2>
-    </div>
-  );
-}
-
-function Tags({ items }) {
-  return (
-    <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Technologies used">
-      {items.map((t) => (
-        <li
-          key={t}
-          className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)]"
-        >
-          {t}
-        </li>
-      ))}
-    </ul>
-  );
-}
+const FILTERS = ["All", "AI / ML", "Security", "Cloud & Networking"];
 
 function ProjectThumb({ project }) {
   if (project.video) {
@@ -66,7 +38,7 @@ function ProjectThumb({ project }) {
         muted
         loop
         playsInline
-        className="aspect-video w-full rounded-md border border-[var(--border)] object-cover"
+        className="aspect-video w-full rounded-lg border border-[var(--border)] object-cover"
       />
     );
   }
@@ -75,81 +47,58 @@ function ProjectThumb({ project }) {
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={project.image}
-        alt={`${project.title} screenshot`}
-        className="aspect-video w-full rounded-md border border-[var(--border)] object-cover"
+        alt={`${project.title} preview`}
+        className="aspect-video w-full rounded-lg border border-[var(--border)] object-cover"
       />
     );
   }
-  // Quiet placeholder until real media is added
   return (
-    <div className="flex aspect-video w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-faint)]">
-      <ImageIcon className="h-4 w-4" />
-      <span className="font-mono text-[10px]">add image</span>
+    <div className="relative flex aspect-video w-full flex-col items-center justify-center gap-1.5 overflow-hidden rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text-faint)]">
+      <div className="media-placeholder-grid absolute inset-0 opacity-60" />
+      <ImageIcon className="relative z-10 h-4 w-4 text-[var(--text-muted)]" />
+      <span className="relative z-10 font-mono text-[10px] tracking-wider text-[var(--text-muted)]">
+        MEDIA SLOT · /media/{project.id}.png
+      </span>
     </div>
   );
 }
-
-function ProjectLinks({ links }) {
-  const hasSource = links.github && links.github !== PROFILE.links.github;
-  if (!links.live && !hasSource) return null;
-  return (
-    <div className="mt-3 flex gap-4 text-sm font-medium">
-      {links.live && (
-        <a
-          href={links.live}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[var(--text)] hover:text-[var(--accent)]"
-        >
-          Live site <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
-      )}
-      {hasSource && (
-        <a
-          href={links.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[var(--text)] hover:text-[var(--accent)]"
-        >
-          <Github className="h-3.5 w-3.5" /> Source
-        </a>
-      )}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
 
 export default function Portfolio() {
-  const [active, setActive] = useState("about");
+  const [filter, setFilter] = useState("All");
   const [isLight, setIsLight] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [pktTime, setPktTime] = useState("");
 
-  // Scroll-spy for the left nav
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(e.target.id);
-        });
-      },
-      { rootMargin: "-35% 0px -60% 0px" }
-    );
-    SECTIONS.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  // Theme (persisted)
   useEffect(() => {
     if (localStorage.getItem("zubair-theme") === "light") {
       document.documentElement.classList.add("light");
       setIsLight(true);
     }
+
+    const updateClock = () => {
+      setPktTime(
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Karachi",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(new Date())
+      );
+    };
+    updateClock();
+    const t = setInterval(updateClock, 15000);
+
+    const onMove = (e) => {
+      document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--my", `${e.clientY}px`);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("pointermove", onMove);
+    };
   }, []);
+
   const toggleTheme = () => {
     const next = !isLight;
     setIsLight(next);
@@ -157,379 +106,532 @@ export default function Portfolio() {
     localStorage.setItem("zubair-theme", next ? "light" : "dark");
   };
 
+  const copyEmail = () => {
+    navigator.clipboard?.writeText(PROFILE.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const visibleProjects =
+    filter === "All"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.focus.includes(filter));
+
   return (
-    <div className="mx-auto min-h-screen max-w-6xl px-6 md:px-12 lg:px-16">
-      <div className="lg:flex lg:justify-between lg:gap-16">
-        {/* ============================================================
-            LEFT — who I am (sticky on desktop)
-        ============================================================ */}
-        <header className="pt-16 lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[44%] lg:flex-col lg:justify-between lg:py-24">
-          <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/8.jpeg"
-              alt="Muhammad Zubair"
-              className="h-20 w-20 rounded-full border border-[var(--border-strong)] object-cover"
-            />
+    <div className="relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      {/* Atmospheric grid + cursor spotlight */}
+      <div className="bg-grid pointer-events-none fixed inset-0 z-0" />
+      <div className="spotlight pointer-events-none fixed inset-0 z-0" />
 
-            <h1 className="mt-6 text-4xl font-bold tracking-tight text-[var(--text)] sm:text-5xl">
-              Muhammad Zubair
-            </h1>
-            <p className="mt-3 text-lg font-medium text-[var(--text)] sm:text-xl">
-              {PROFILE.role}
-            </p>
-            <p className="mt-4 max-w-xs leading-relaxed text-[var(--text-muted)]">
-              I build AI systems and backends that are accurate, secure and
-              hard to break.
-            </p>
+      {/* ================================================================
+          STICKY MINIMAL TOP BAR
+      ================================================================ */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
+          <a
+            href="#"
+            className="flex items-center gap-2.5 font-mono text-xs font-semibold tracking-wider text-[var(--text)]"
+          >
+            <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+            <span>ZUBAIR</span>
+            <span className="hidden text-[var(--text-faint)] sm:inline">
+              {"//"} ISB {pktTime || "--:--"} PKT
+            </span>
+          </a>
 
-            <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Focus areas">
-              {PROFILE.focus.map((f) => (
-                <li
-                  key={f}
-                  className="rounded-full border border-[var(--border-strong)] px-3 py-1 text-xs font-medium text-[var(--text)]"
-                >
-                  {f}
-                </li>
-              ))}
-            </ul>
+          <nav
+            className="hidden items-center gap-6 font-mono text-xs text-[var(--text-muted)] md:flex"
+            aria-label="Primary navigation"
+          >
+            <a href="#projects" className="transition-colors hover:text-[var(--text)]">
+              01.Projects
+            </a>
+            <a href="#experience" className="transition-colors hover:text-[var(--text)]">
+              02.Experience
+            </a>
+            <a href="#skills" className="transition-colors hover:text-[var(--text)]">
+              03.Stack
+            </a>
+            <a href="#terminal" className="transition-colors hover:text-[var(--text)]">
+              04.Shell
+            </a>
+          </nav>
 
-            <p className="mt-4 flex items-center gap-1.5 text-sm text-[var(--text-muted)]">
-              <MapPin className="h-3.5 w-3.5" />
-              Islamabad, Pakistan · Open to remote &amp; on-site roles
-            </p>
-
-            {/* Section nav (desktop) */}
-            <nav className="mt-14 hidden lg:block" aria-label="In-page navigation">
-              <ul className="space-y-1">
-                {SECTIONS.map(({ id, label }) => {
-                  const isActive = active === id;
-                  return (
-                    <li key={id}>
-                      <a
-                        href={`#${id}`}
-                        className="group flex items-center py-2.5"
-                      >
-                        <span
-                          className={`mr-4 h-px transition-all duration-200 ${
-                            isActive
-                              ? "w-16 bg-[var(--text)]"
-                              : "w-8 bg-[var(--text-faint)] group-hover:w-16 group-hover:bg-[var(--text)]"
-                          }`}
-                        />
-                        <span
-                          className={`text-xs font-bold uppercase tracking-widest transition-colors ${
-                            isActive
-                              ? "text-[var(--text)]"
-                              : "text-[var(--text-faint)] group-hover:text-[var(--text)]"
-                          }`}
-                        >
-                          {label}
-                        </span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          </div>
-
-          {/* Links */}
-          <div className="mt-8 flex flex-wrap items-center gap-5 lg:mt-0">
+          <div className="flex items-center gap-2">
             <a
               href={PROFILE.links.resume}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md border border-[var(--border-strong)] px-3.5 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
-              <FileText className="h-4 w-4" />
+              <FileText className="h-3.5 w-3.5" />
               Résumé
-            </a>
-            <a
-              href={PROFILE.links.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
-            >
-              <Github className="h-5 w-5" />
-            </a>
-            <a
-              href={PROFILE.links.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
-            >
-              <Linkedin className="h-5 w-5" />
-            </a>
-            <a
-              href={`mailto:${PROFILE.email}`}
-              aria-label="Email"
-              className="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
-            >
-              <Mail className="h-5 w-5" />
             </a>
             <button
               onClick={toggleTheme}
-              className="ml-auto font-mono text-xs text-[var(--text-faint)] transition-colors hover:text-[var(--text)] lg:ml-0"
-              aria-label="Toggle light or dark theme"
+              aria-label="Toggle light or dark mode"
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
             >
-              {isLight ? "dark mode" : "light mode"}
+              {isLight ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
             </button>
           </div>
-        </header>
+        </div>
+      </header>
 
-        {/* ============================================================
-            RIGHT — the evidence
-        ============================================================ */}
-        <main className="pt-16 lg:w-[56%] lg:py-24">
-          {/* ---------------- About ---------------- */}
-          <section id="about" className="mb-20 scroll-mt-16 lg:mb-28 lg:scroll-mt-24">
-            <SectionHeading>About</SectionHeading>
-            <div className="space-y-4 leading-relaxed text-[var(--text-muted)]">
-              <p>
-                I work where{" "}
-                <span className="text-[var(--text)]">AI, security and backend systems</span>{" "}
-                meet. I like building things that are smart and safe at the same
-                time: models that know when they&apos;re unsure, deployment
-                pipelines that refuse to break production, and APIs that keep
-                every user&apos;s data isolated.
-              </p>
-              <p>
-                On the AI side, my final-year project{" "}
-                <span className="text-[var(--text)]">TME-Insight</span> analyses
-                biopsy images for pathologists. It reaches 90.9% F1 on cancer-cell
-                classification and is designed to step back and defer to a human
-                when it isn&apos;t confident. I&apos;ve also shipped LLM products
-                with real users (<span className="text-[var(--text)]">EverlearnAI</span>,{" "}
-                <span className="text-[var(--text)]">DevPost AI</span>) and a RAG
-                platform for ESG documents.
-              </p>
-              <p>
-                On the security and infrastructure side, I&apos;m a{" "}
-                <span className="text-[var(--text)]">Certified Ethical Hacker</span>.
-                With my team I built{" "}
-                <span className="text-[var(--text)]">Strata</span>, a self-hosted
-                deployment platform on AWS EC2 that scans repos for leaked
-                secrets, health-checks every release and rolls back automatically.
-              </p>
-              <p>
-                Professionally I&apos;ve built Kafka-based fintech services at{" "}
-                <span className="text-[var(--text)]">VaultsPay</span> (Dubai,
-                remote) and Node.js APIs at CodeCrafters and QuantaByte. I finish
-                my BS in Computer Science at Bahria University in January 2027 and
-                I&apos;m looking for roles in{" "}
-                <span className="text-[var(--text)]">
-                  AI engineering, security, or backend &amp; cloud infrastructure
-                </span>
-                .
-              </p>
+      <main className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+        {/* ================================================================
+            HERO — LEFT: IDENTITY / RIGHT: INTERACTIVE TOPOLOGY MAP
+        ================================================================ */}
+        <section className="grid grid-cols-1 items-center gap-10 border-b border-[var(--border)] py-14 lg:grid-cols-12 lg:py-20">
+          <div className="lg:col-span-6">
+            <div className="flex items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/8.jpeg"
+                alt="Muhammad Zubair"
+                className="h-16 w-16 rounded-full border border-[var(--border-strong)] object-cover"
+              />
+              <div>
+                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  CEH Certified · Open to Roles
+                </div>
+                <p className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)]">
+                  <MapPin className="h-3 w-3" />
+                  Islamabad, Pakistan · Remote &amp; On-site
+                </p>
+              </div>
             </div>
-          </section>
 
-          {/* ---------------- Experience ---------------- */}
-          <section id="experience" className="mb-20 scroll-mt-16 lg:mb-28 lg:scroll-mt-24">
-            <SectionHeading>Experience</SectionHeading>
-            <ol className="space-y-3">
-              {EXPERIENCE.map((exp) => (
-                <li
-                  key={exp.company + exp.period}
-                  className="group relative grid gap-2 rounded-lg p-0 transition-colors sm:grid-cols-8 sm:gap-6 lg:-mx-4 lg:p-4 lg:hover:bg-[var(--surface)]"
+            <h1 className="mt-7 text-4xl font-bold tracking-tight text-[var(--text)] sm:text-5xl lg:text-[54px] lg:leading-[1.05]">
+              <ScrambleText text="Muhammad Zubair" />
+            </h1>
+
+            <p className="mt-3 font-mono text-sm text-[var(--accent)]">
+              {PROFILE.role}
+            </p>
+
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[var(--text-muted)] sm:text-base">
+              I engineer systems where{" "}
+              <span className="text-[var(--text)]">
+                AI, security, and cloud networking
+              </span>{" "}
+              intersect — clinical vision models that know when to abstain,
+              self-hosted PaaS pipelines on AWS EC2 with zero-downtime rollback,
+              and Kafka-backed fintech APIs.
+            </p>
+
+            {/* Direct links */}
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+              <a
+                href={PROFILE.links.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--text)] px-4 py-2 text-xs font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                View Résumé
+              </a>
+              <a
+                href={PROFILE.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+              >
+                <Github className="h-3.5 w-3.5" />
+                GitHub
+              </a>
+              <a
+                href={PROFILE.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+              >
+                <Linkedin className="h-3.5 w-3.5" />
+                LinkedIn
+              </a>
+              <button
+                onClick={copyEmail}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    <span className="text-[var(--accent)]">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>{PROFILE.email}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive Network Topology Map */}
+          <div className="lg:col-span-6">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/80 p-3 sm:p-4">
+              <NetworkMap />
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+            01. CASE FILES / PROJECTS
+        ================================================================ */}
+        <section id="projects" className="scroll-mt-20 border-b border-[var(--border)] py-16">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+                01 / Systems &amp; Case Files
+              </p>
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+                Selected Engineering Work
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {FILTERS.map((f) => {
+                const active = filter === f;
+                return (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`rounded-md px-3 py-1.5 font-mono text-xs transition-colors ${
+                      active
+                        ? "bg-[var(--text)] font-semibold text-[var(--bg)]"
+                        : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {visibleProjects.map((p, idx) => {
+              const hasSource = p.links.github && p.links.github !== PROFILE.links.github;
+              const isFeatured = idx < 2 && filter === "All";
+              return (
+                <article
+                  key={p.id}
+                  id={p.id}
+                  className={`case-card relative flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)] sm:p-6 ${
+                    isFeatured ? "md:col-span-2 md:grid md:grid-cols-12 md:gap-7" : ""
+                  }`}
                 >
-                  <div className="pt-0.5 font-mono text-xs uppercase tracking-wide text-[var(--text-faint)] sm:col-span-2">
-                    {exp.period}
+                  {/* Media slot */}
+                  <div className={isFeatured ? "md:col-span-5" : "mb-5"}>
+                    <ProjectThumb project={p} />
                   </div>
-                  <div className="sm:col-span-6">
-                    <h3 className="font-medium leading-snug text-[var(--text)]">
-                      {exp.role} ·{" "}
+
+                  {/* Narrative & specs */}
+                  <div className={`flex flex-col justify-between ${isFeatured ? "mt-5 md:col-span-7 md:mt-0" : "flex-1"}`}>
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                        <span className="uppercase tracking-wider text-[var(--accent)]">
+                          {p.focus.join(" · ")}
+                        </span>
+                        <span className="text-[var(--text-faint)]">
+                          {p.status} · {p.year}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-2 text-xl font-bold tracking-tight text-[var(--text)]">
+                        {p.title}{" "}
+                        <span className="text-sm font-normal text-[var(--text-muted)]">
+                          — {p.subtitle}
+                        </span>
+                      </h3>
+
+                      <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                        {p.summary}
+                      </p>
+
+                      <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                        {p.highlights.slice(0, isFeatured ? 3 : 2).map((h) => (
+                          <li key={h} className="flex gap-2">
+                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {p.tech.map((t) => (
+                          <span
+                            key={t}
+                            className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-4 font-mono text-xs">
+                        {p.links.live && (
+                          <a
+                            href={p.links.live}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[var(--text)] transition-colors hover:text-[var(--accent)]"
+                          >
+                            Live
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        {hasSource && (
+                          <a
+                            href={p.links.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[var(--text)] transition-colors hover:text-[var(--accent)]"
+                          >
+                            <Github className="h-3.5 w-3.5" />
+                            Source
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ================================================================
+            02. EXPERIENCE & EDUCATION
+        ================================================================ */}
+        <section id="experience" className="scroll-mt-20 border-b border-[var(--border)] py-16">
+          <p className="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+            02 / Experience &amp; Education
+          </p>
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+            Production Track Record
+          </h2>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-8">
+              {EXPERIENCE.map((exp) => (
+                <div
+                  key={exp.company + exp.period}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
+                >
+                  <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+                    <h3 className="text-base font-semibold text-[var(--text)]">
+                      {exp.role}{" "}
+                      <span className="font-normal text-[var(--text-faint)]">@</span>{" "}
                       {exp.url ? (
                         <a
                           href={exp.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-baseline gap-0.5 hover:text-[var(--accent)]"
+                          className="text-[var(--accent)] hover:underline"
                         >
-                          {exp.company}
-                          <ArrowUpRight className="h-3.5 w-3.5 translate-y-0.5" />
+                          {exp.company} ↗
                         </a>
                       ) : (
-                        exp.company
+                        <span className="text-[var(--accent)]">{exp.company}</span>
                       )}
                     </h3>
-                    <p className="mt-0.5 text-sm text-[var(--text-faint)]">{exp.location}</p>
-                    <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                      {exp.highlights.map((h) => (
-                        <li key={h}>{h}</li>
-                      ))}
-                    </ul>
-                    <Tags items={exp.tech} />
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            <a
-              href={PROFILE.links.resume}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group mt-10 inline-flex items-center gap-1 font-medium text-[var(--text)]"
-            >
-              <span className="border-b border-transparent transition-colors group-hover:border-[var(--accent)]">
-                View full résumé
-              </span>
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
-          </section>
-
-          {/* ---------------- Projects ---------------- */}
-          <section id="projects" className="mb-20 scroll-mt-16 lg:mb-28 lg:scroll-mt-24">
-            <SectionHeading>Projects</SectionHeading>
-            <ul className="space-y-10 lg:space-y-3">
-              {PROJECTS.map((p) => (
-                <li
-                  key={p.id}
-                  className="group relative grid gap-4 transition-colors sm:grid-cols-8 sm:gap-6 lg:-mx-4 lg:rounded-lg lg:p-4 lg:hover:bg-[var(--surface)]"
-                >
-                  <div className="order-2 sm:order-1 sm:col-span-3">
-                    <ProjectThumb project={p} />
+                    <span className="font-mono text-xs text-[var(--text-muted)]">
+                      {exp.period} · {exp.location}
+                    </span>
                   </div>
 
-                  <div className="order-1 sm:order-2 sm:col-span-5">
-                    <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
-                      {p.focus.join(" · ")}
-                    </p>
-                    <h3 className="font-medium leading-snug text-[var(--text)]">
-                      {p.title}{" "}
-                      <span className="font-normal text-[var(--text-muted)]">
-                        · {p.subtitle}
+                  <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {exp.highlights.map((h) => (
+                      <li key={h} className="flex gap-2.5">
+                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--text-faint)]" />
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-3.5 flex flex-wrap gap-1.5">
+                    {exp.tech.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]"
+                      >
+                        {t}
                       </span>
-                    </h3>
-                    <p className="mt-0.5 font-mono text-xs text-[var(--text-faint)]">
-                      {p.status} · {p.year}
-                    </p>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                      {p.summary}
-                    </p>
-                    <ul className="mt-2 space-y-1 text-sm leading-relaxed text-[var(--text-muted)]">
-                      {p.highlights.slice(0, 3).map((h) => (
-                        <li key={h} className="flex gap-2">
-                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--text-faint)]" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Tags items={p.tech} />
-                    <ProjectLinks links={p.links} />
+                    ))}
                   </div>
-                </li>
-              ))}
-            </ul>
-
-            <a
-              href={PROFILE.links.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group mt-10 inline-flex items-center gap-1 font-medium text-[var(--text)]"
-            >
-              <span className="border-b border-transparent transition-colors group-hover:border-[var(--accent)]">
-                More on GitHub
-              </span>
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
-          </section>
-
-          {/* ---------------- Skills ---------------- */}
-          <section id="skills" className="mb-20 scroll-mt-16 lg:mb-28 lg:scroll-mt-24">
-            <SectionHeading>Skills</SectionHeading>
-            <dl className="divide-y divide-[var(--border)]">
-              {SKILLS.map((row) => (
-                <div key={row.group} className="grid gap-1 py-3 sm:grid-cols-8 sm:gap-6">
-                  <dt className="text-sm font-medium text-[var(--text)] sm:col-span-3">
-                    {row.group}
-                  </dt>
-                  <dd className="text-sm leading-relaxed text-[var(--text-muted)] sm:col-span-5">
-                    {row.items.join(", ")}
-                  </dd>
                 </div>
               ))}
-            </dl>
-          </section>
-
-          {/* ---------------- Education & Certifications ---------------- */}
-          <section id="education" className="mb-20 scroll-mt-16 lg:mb-24 lg:scroll-mt-24">
-            <SectionHeading>Education</SectionHeading>
-            <div className="grid gap-2 sm:grid-cols-8 sm:gap-6">
-              <div className="pt-0.5 font-mono text-xs uppercase tracking-wide text-[var(--text-faint)] sm:col-span-2">
-                2022 — 2027
-              </div>
-              <div className="sm:col-span-6">
-                <h3 className="font-medium text-[var(--text)]">
-                  {EDUCATION.degree} · {EDUCATION.institution}
-                </h3>
-                <p className="mt-0.5 text-sm text-[var(--text-faint)]">
-                  Expected graduation: January 2027
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                  Final-year project: TME-Insight, a decision-support system for
-                  pathologists analysing H&amp;E biopsy images (team of 2).
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                  <span className="text-[var(--text)]">Relevant coursework:</span>{" "}
-                  {EDUCATION.coursework.join(", ")}
-                </p>
-              </div>
             </div>
 
-            <div className="mt-8 grid gap-2 sm:grid-cols-8 sm:gap-6">
-              <div className="pt-0.5 font-mono text-xs uppercase tracking-wide text-[var(--text-faint)] sm:col-span-2">
-                Certified
-              </div>
-              <div className="sm:col-span-6">
-                <h3 className="font-medium text-[var(--text)]">
-                  Certified Ethical Hacker (CEH) · EC-Council
+            {/* Right Rail: Education & Credentials */}
+            <div id="education" className="space-y-4 lg:col-span-4">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+                  Education
+                </p>
+                <h3 className="mt-2 text-base font-semibold text-[var(--text)]">
+                  {EDUCATION.degree}
                 </h3>
-                <ul className="mt-2 space-y-1 text-sm text-[var(--text-muted)]">
-                  <li>VS Code extensions with 10,000+ installs</li>
-                  <li>1M+ views on engineering content (@zubified)</li>
-                  <li>Open-source packages published on GitHub</li>
+                <p className="text-sm text-[var(--text-muted)]">
+                  {EDUCATION.institution}
+                </p>
+                <p className="mt-1 font-mono text-xs text-[var(--text-faint)]">
+                  {EDUCATION.period}
+                </p>
+                <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
+                  <span className="font-medium text-[var(--text)]">FYP:</span>{" "}
+                  {EDUCATION.fyp}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {EDUCATION.coursework.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+                  Credentials &amp; Reach
+                </p>
+                <ul className="mt-3 space-y-3">
+                  {ACHIEVEMENTS.map((a) => (
+                    <li
+                      key={a.title}
+                      className="flex items-baseline justify-between gap-2 border-b border-[var(--border)] pb-2.5 last:border-none last:pb-0"
+                    >
+                      <div>
+                        <div className="text-sm font-medium text-[var(--text)]">
+                          {a.title}
+                        </div>
+                        <div className="text-xs text-[var(--text-faint)]">
+                          {a.issuer}
+                        </div>
+                      </div>
+                      <span className="shrink-0 font-mono text-xs text-[var(--accent)]">
+                        {a.metric}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* ---------------- Contact / footer ---------------- */}
-          <footer className="border-t border-[var(--border)] pb-16 pt-10 text-sm text-[var(--text-muted)]">
-            <p className="text-[var(--text)]">
-              Hiring for a backend or full-stack role? I&apos;d love to hear
-              about it.
-            </p>
-            <p className="mt-1">
-              Email me at{" "}
+        {/* ================================================================
+            03. TECHNICAL STACK & INTERACTIVE SHELL
+        ================================================================ */}
+        <section id="skills" className="scroll-mt-20 border-b border-[var(--border)] py-16">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <p className="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+                03 / Technical Stack
+              </p>
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)]">
+                Tools &amp; Domains
+              </h2>
+
+              <dl className="mt-6 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+                {SKILLS.map((row) => (
+                  <div
+                    key={row.group}
+                    className="grid grid-cols-1 gap-1.5 px-4 py-3.5 sm:grid-cols-12 sm:items-baseline"
+                  >
+                    <dt className="font-mono text-xs font-medium text-[var(--accent)] sm:col-span-4">
+                      {row.group}
+                    </dt>
+                    <dd className="text-xs leading-relaxed text-[var(--text-muted)] sm:col-span-8">
+                      {row.items.join(" · ")}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <div id="terminal" className="scroll-mt-20 lg:col-span-6">
+              <p className="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+                04 / Interactive Shell
+              </p>
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)]">
+                Inspect Profile via CLI
+              </h2>
+              <div className="mt-6">
+                <TerminalInspector />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+            FOOTER
+        ================================================================ */}
+        <footer className="py-12">
+          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-base font-semibold text-[var(--text)]">
+                Hiring for AI, security, or backend engineering?
+              </p>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                Reach me directly at{" "}
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="text-[var(--text)] underline decoration-[var(--accent)] underline-offset-4"
+                >
+                  {PROFILE.email}
+                </a>
+                .
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-[var(--text-muted)]">
               <a
-                href={`mailto:${PROFILE.email}`}
-                className="font-medium text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                href={PROFILE.links.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-[var(--text)]"
               >
-                {PROFILE.email}
-              </a>{" "}
-              or reach out on{" "}
+                Résumé
+              </a>
+              <a
+                href={PROFILE.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-[var(--text)]"
+              >
+                GitHub
+              </a>
               <a
                 href={PROFILE.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                className="transition-colors hover:text-[var(--text)]"
               >
                 LinkedIn
               </a>
-              .
-            </p>
-            <p className="mt-8 font-mono text-xs text-[var(--text-faint)]">
-              © {new Date().getFullYear()} Muhammad Zubair · Built with Next.js
-              &amp; Tailwind CSS
-            </p>
-          </footer>
-        </main>
-      </div>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="inline-flex items-center gap-1 transition-colors hover:text-[var(--text)]"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                Email
+              </a>
+            </div>
+          </div>
+          <p className="mt-8 font-mono text-[11px] text-[var(--text-faint)]">
+            © {new Date().getFullYear()} Muhammad Zubair · Built with Next.js &amp; Tailwind CSS
+          </p>
+        </footer>
+      </main>
     </div>
   );
 }

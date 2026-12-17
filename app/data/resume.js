@@ -213,6 +213,7 @@ export const EDUCATION = {
 export const SKILLS = [
   {
     group: "AI / ML",
+    proof: ["TME-Insight", "RAG · ESG", "EverlearnAI"],
     items: [
       "PyTorch & TorchScript",
       "Model calibration & abstention",
@@ -223,6 +224,7 @@ export const SKILLS = [
   },
   {
     group: "Security",
+    proof: ["CEH", "Strata", "TME-Insight"],
     items: [
       "Certified Ethical Hacker (CEH)",
       "API security",
@@ -234,6 +236,7 @@ export const SKILLS = [
   },
   {
     group: "Cloud & Networking",
+    proof: ["Strata", "VaultsPay", "EverlearnAI"],
     items: [
       "AWS EC2 & security groups",
       "Nginx reverse proxy",
