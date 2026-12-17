@@ -30,6 +30,7 @@ export const PROJECTS = [
   {
     id: "tme-insight",
     title: "TME-Insight",
+    image: "/media/tme-insight.png",
     subtitle: "AI decision support for pathologists",
     year: "2025–26",
     focus: ["AI / ML", "Security"],
@@ -91,6 +92,7 @@ export const PROJECTS = [
   {
     id: "everlearn-ai",
     title: "EverlearnAI",
+    video: "/media/everlearn-ai.mp4",
     subtitle: "AI study & assessment SaaS",
     year: "2025",
     focus: ["AI / ML"],
@@ -111,6 +113,7 @@ export const PROJECTS = [
   {
     id: "devpost-ai",
     title: "DevPost AI",
+    video: "/media/devpost-ai.mp4",
     subtitle: "LinkedIn content engine",
     year: "2025",
     focus: ["AI / ML"],
@@ -130,6 +133,7 @@ export const PROJECTS = [
   {
     id: "bu-buddy",
     title: "BU Buddy",
+    video: "/media/bu-buddy.mp4",
     subtitle: "Companion app for Bahria University students",
     year: "2024",
     focus: ["Backend"],
