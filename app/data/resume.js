@@ -30,7 +30,7 @@ export const PROJECTS = [
   {
     id: "tme-insight",
     title: "TME-Insight",
-    image: "/media/tme-insight.png",
+    image: "/media/tme-insight.jpg",
     subtitle: "AI decision support for pathologists",
     year: "2025–26",
     focus: ["AI / ML", "Security"],
@@ -52,6 +52,7 @@ export const PROJECTS = [
   {
     id: "strata",
     title: "Strata",
+    image: "/media/strata.jpg",
     subtitle: "Self-hosted PaaS with an AI Release Guardian",
     year: "2026",
     focus: ["Cloud & Networking", "Security", "AI / ML"],
@@ -72,6 +73,7 @@ export const PROJECTS = [
   {
     id: "rag-esg-platform",
     title: "RAG Document Q&A & ESG Platform",
+    image: "/media/rag-esg-platform.jpg",
     subtitle: "Client project",
     year: "2025",
     focus: ["AI / ML"],

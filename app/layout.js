@@ -85,7 +85,7 @@ export const metadata = {
       "AI systems, security, and cloud-native backends. Certified Ethical Hacker (CEH). Creator of TME-Insight, Strata, EverlearnAI, and DevPost AI.",
     images: [
       {
-        url: "/media/tme-insight.png",
+        url: "/media/tme-insight.jpg",
         width: 1200,
         height: 750,
         alt: "Muhammad Zubair — AI, Security & Backend Engineer Portfolio",
@@ -99,7 +99,7 @@ export const metadata = {
     title: "Muhammad Zubair — AI, Security & Backend Engineer",
     description:
       "AI systems, security, and cloud-native backends. CEH certified. Creator of TME-Insight, Strata, EverlearnAI, and DevPost AI.",
-    images: ["/media/tme-insight.png"],
+    images: ["/media/tme-insight.jpg"],
   },
   verification: {
     google: "2609c734c8ad85dd",
