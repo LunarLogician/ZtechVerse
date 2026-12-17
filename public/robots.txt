@@ -1,4 +1,0 @@
-User-agent: *
-Allow: / 
-
-Sitemap: https://zverse.vercel.app/sitemap.xml

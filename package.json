@@ -1,31 +1,25 @@
 {
-  "name": "zubairverse",
-  "version": "0.1.0",
+  "name": "ztechverse-portfolio",
   "private": true,
+  "version": "2.0.0",
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.1.10",
-    "autoprefixer": "^10.4.21",
-    "cssnano": "^7.0.7",
-    "framer-motion": "^12.18.1",
-    "lucide-react": "^0.516.0",
-    "next": "^15.5.31",
-    "postcss": "^8.5.5",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-force-graph": "^1.47.7",
-    "react-force-graph-2d": "^1.27.1",
-    "react-masonry-css": "^1.0.16",
-    "tailwindcss": "^4.1.10"
+    "gsap": "^3.12.7",
+    "lenis": "^1.2.3",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "eslint": "^9",
-    "eslint-config-next": "^15.5.31"
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.7.2",
+    "vite": "^6.1.0"
   }
 }
